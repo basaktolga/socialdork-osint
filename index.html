@@ -3,186 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SocialDork — Kullanıcı Adı OSINT</title>
-<meta name="description" content="Instagram, X ve TikTok'ta bir kullanıcı adının izini Google dork sorgularıyla sürün.">
+<title>socialdork — kullanıcı adı izi sürme</title>
+<meta name="description" content="Instagram, X, TikTok ve diğer platformlarda bir kullanıcı adının yorum, etiket ve bahsetmelerini Google dork sorgularıyla bul.">
+<meta name="theme-color" content="#0a0a09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0b0d10;--panel:#12161b;--line:#222a33;--txt:#e6edf3;--mut:#8b98a5;
-    --acc:#3ddc97;--acc2:#1f6f4d;--warn:#f0b429;
+    --bg:#0a0a09; --fg:#d9d8d0; --dim:#6b6a63; --faint:#2a2a27; --hot:#c8f53c; --warn:#ff6a3d;
+    --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{max-width:860px;margin:0 auto;padding:32px 18px 60px}
-  header h1{margin:0;font:700 28px/1.1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.5px}
-  header h1 span{color:var(--acc)}
-  header p{margin:8px 0 0;color:var(--mut)}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
-  label.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:8px}
-  .userrow{display:flex;align-items:center;background:#0d1115;border:1px solid var(--line);border-radius:10px;padding:0 12px}
-  .userrow:focus-within{border-color:var(--acc)}
-  .userrow b{color:var(--mut);font-family:ui-monospace,Menlo,monospace}
-  .userrow input{flex:1;background:none;border:0;color:var(--txt);font:16px ui-monospace,Menlo,monospace;padding:13px 6px;outline:none;min-width:0}
-  .platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .chip{cursor:pointer;border:1px solid var(--line);background:#0d1115;color:var(--txt);border-radius:999px;padding:8px 14px;font-size:14px;user-select:none}
-  .chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc2);color:#fff}
-  .opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;color:var(--mut);font-size:14px}
-  .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
-  .opts select{background:#0d1115;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
-  .btn{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:15px;background:var(--acc);color:#04120b}
-  .btn.sec{background:#1b222a;color:var(--txt);border:1px solid var(--line);font-weight:500;padding:8px 12px;font-size:13px}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-  .results{margin-top:22px;display:grid;gap:12px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-  .card h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
-  .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#1b222a;color:var(--mut);font-weight:500}
-  .card p{margin:0 0 10px;color:var(--mut);font-size:13px}
-  .q{font:13px/1.45 ui-monospace,Menlo,monospace;background:#0b0e12;border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-all;color:#b9f6d9}
-  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .row a{text-decoration:none}
-  .empty{color:var(--mut);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:12px}
-  .note{margin-top:28px;color:var(--mut);font-size:13px;border-left:3px solid var(--warn);padding:4px 12px}
-  footer{margin-top:30px;color:var(--mut);font-size:12px;text-align:center}
-  footer a{color:var(--mut)}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--fg);font:14px/1.6 var(--mono);-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--hot);color:var(--bg)}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:1px solid var(--hot);outline-offset:2px}
+
+  #field{margin:0;white-space:pre;overflow:hidden;color:var(--faint);
+    font-size:clamp(8.5px,1.25vw,13px);line-height:1.05;user-select:none;padding-top:8px}
+  #field b{color:var(--fg);font-weight:600}
+  #field i{font-style:normal;color:var(--hot)}
+  #field u{text-decoration:none;color:var(--dim)}
+
+  main{max-width:980px;margin:0 auto;padding:10px 20px 60px}
+  .lede{color:var(--dim);max-width:62ch;margin:18px 0 30px}
+  .lede span{color:var(--fg)}
+
+  .cmd{display:grid;grid-template-columns:9ch 1fr;row-gap:12px;align-items:baseline}
+  .k{color:var(--dim)}
+  .prompt{display:flex;align-items:baseline;border-bottom:1px solid var(--faint);padding-bottom:6px}
+  .prompt:focus-within{border-color:var(--hot)}
+  .prompt label{color:var(--hot);margin-right:1ch}
+  #u{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--fg);font:600 18px var(--mono);caret-color:var(--hot);padding:0}
+  #u::placeholder{color:var(--faint)}
+  .opts{display:flex;flex-wrap:wrap;gap:4px 2.5ch}
+  .t{color:var(--dim);white-space:nowrap}
+  .t::before{content:"[ ] "}
+  .t[aria-pressed="true"]{color:var(--fg)}
+  .t[aria-pressed="true"]::before{content:"[x] ";color:var(--hot)}
+  .t:hover{color:var(--fg)}
+  .r{color:var(--dim)}
+  .r[aria-pressed="true"]{color:var(--bg);background:var(--fg);padding:0 .5ch;margin:0 -.5ch}
+
+  .bar{display:flex;justify-content:space-between;align-items:baseline;gap:2ch;margin:42px 0 8px;color:var(--dim);
+    border-bottom:1px solid var(--faint);padding-bottom:8px}
+  .bar strong{color:var(--fg);font-weight:600}
+  .act{color:var(--dim);white-space:nowrap}
+  .act:hover,.act:focus-visible{color:var(--hot)}
+  .act:disabled{opacity:.35;cursor:default}
+  .act:disabled:hover{color:var(--dim)}
+
+  #out{list-style:none;margin:0;padding:0}
+  #out li{display:grid;grid-template-columns:4ch 19ch 1fr auto;gap:0 2ch;padding:10px 0;border-bottom:1px solid #161614;align-items:baseline}
+  #out li:hover{background:#0f0f0d}
+  .pf{color:var(--hot)}
+  .lb{color:var(--dim)}
+  .q{word-break:break-word;color:var(--fg)}
+  .q .op{color:var(--dim);white-space:nowrap}
+  .q .s{color:var(--hot)}
+  .acts{display:flex;gap:2ch}
+  .empty{color:var(--dim);padding:14px 0}
+
+  .foot{margin-top:46px;color:var(--dim);font-size:12.5px;max-width:70ch}
+  .foot p{margin:0 0 8px}
+  .foot code{color:var(--fg)}
+
+  @media (max-width:640px){
+    main{padding:6px 14px 50px}
+    .cmd{grid-template-columns:1fr;row-gap:4px}
+    .cmd .k{margin-top:12px}
+    #out li{grid-template-columns:4ch 1fr;row-gap:4px}
+    #out .q{grid-column:1 / -1}
+    #out .acts{grid-column:1 / -1}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Social<span>Dork</span>_</h1>
-    <p>Bir kullanıcı adının Instagram, X ve TikTok'taki izlerini (yorumlar, etiketlenmeler, bahsetmeler) Google üzerinden ara.</p>
-  </header>
+<pre id="field" aria-hidden="true"></pre>
 
-  <form class="panel" id="f" autocomplete="off">
-    <label class="lbl" for="u">Kullanıcı adı</label>
-    <div class="userrow"><b>@</b><input id="u" placeholder="kullaniciadi" spellcheck="false" autocapitalize="off"></div>
+<main>
+  <p class="lede">Bir kullanıcı adının <span>başkalarının sayfalarında</span> bıraktığı izi bulur: yorumlar, etiketlenmeler, bahsetmeler. Sorgular Google'da çalışır, bu sayfa hiçbir şey kaydetmez.</p>
 
-    <label class="lbl" style="margin-top:18px">Platform</label>
-    <div class="platforms" id="plats"></div>
+  <form class="cmd" id="f" autocomplete="off" onsubmit="return false">
+    <span class="k">hedef</span>
+    <div class="prompt"><label for="u">$ @</label><input id="u" placeholder="kullaniciadi" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="search"></div>
 
+    <span class="k">platform</span>
+    <div class="opts" id="plats" role="group" aria-label="Platformlar"></div>
+
+    <span class="k">filtre</span>
     <div class="opts">
-      <label><input type="checkbox" id="excl" checked> Kendi profil sayfasını hariç tut</label>
-      <label><input type="checkbox" id="intext"> Sadece metin içinde (intext:)</label>
-      <label>Zaman:
-        <select id="tbs">
-          <option value="">Tümü</option>
-          <option value="qdr:d">Son 24 saat</option>
-          <option value="qdr:w">Son hafta</option>
-          <option value="qdr:m">Son ay</option>
-          <option value="qdr:y">Son yıl</option>
-        </select>
-      </label>
+      <button type="button" class="t" id="excl" aria-pressed="true">kendi profilini hariç tut</button>
+      <button type="button" class="t" id="intext" aria-pressed="false">sadece metin içi</button>
     </div>
 
-    <div class="actions">
-      <button class="btn" type="submit" id="go">Sorguları Oluştur</button>
-      <button class="btn sec" type="button" id="openAll" disabled>Hepsini yeni sekmede aç</button>
+    <span class="k">zaman</span>
+    <div class="opts" id="tbs" role="group" aria-label="Zaman aralığı">
+      <button type="button" class="r" data-v="" aria-pressed="true">hepsi</button>
+      <button type="button" class="r" data-v="qdr:d" aria-pressed="false">24s</button>
+      <button type="button" class="r" data-v="qdr:w" aria-pressed="false">7g</button>
+      <button type="button" class="r" data-v="qdr:m" aria-pressed="false">30g</button>
+      <button type="button" class="r" data-v="qdr:y" aria-pressed="false">1y</button>
     </div>
   </form>
 
-  <div class="results" id="out"><div class="empty">Kullanıcı adı gir, platform seç, sorgular burada çıkacak.</div></div>
+  <div class="bar">
+    <span id="count">sorgu yok</span>
+    <button class="act" id="openAll" type="button" disabled title="Tarayıcın açılır pencere izni isteyebilir">[hepsini aç]</button>
+  </div>
+  <ul id="out"><li class="empty" style="display:block">bir kullanıcı adı yaz, sorgular yazarken oluşur.</li></ul>
 
-  <div class="note">Google sadece dizine eklediği herkese açık sayfaları gösterir; gizli hesaplar ve giriş gerektiren içerikler çıkmaz. Sonuç gelmezse farklı sorgu türlerini dene. Bu aracı yalnızca yasal ve etik amaçlarla kullan.</div>
-  <footer>SocialDork · Arama tamamen tarayıcında oluşturulur, hiçbir veri saklanmaz.</footer>
-</div>
+  <div class="foot">
+    <p>Google yalnızca dizine eklediği herkese açık sayfaları gösterir. Gizli hesaplar ve giriş isteyen içerik çıkmaz; sonuç azsa <code>sadece metin içi</code> filtresini kapat ya da başka platform dene.</p>
+    <p>Kısayol: <code>?u=kullaniciadi&amp;p=instagram,x,tiktok</code> ile doğrudan link ver. Yasal ve etik amaçlarla kullan.</p>
+  </div>
+</main>
 
 <script>
+/* ---------- platforms & queries ---------- */
 const PLATFORMS = {
-  instagram: { name: "Instagram", sites: ["instagram.com"] },
-  x:         { name: "X / Twitter", sites: ["x.com", "twitter.com"] },
-  tiktok:    { name: "TikTok", sites: ["tiktok.com"] },
-  threads:   { name: "Threads", sites: ["threads.net", "threads.com"] },
-  facebook:  { name: "Facebook", sites: ["facebook.com"] },
-  youtube:   { name: "YouTube", sites: ["youtube.com"] },
-  reddit:    { name: "Reddit", sites: ["reddit.com"] }
+  instagram:{ tag:"ig", name:"instagram", sites:["instagram.com"] },
+  x:        { tag:"x",  name:"x",         sites:["x.com","twitter.com"] },
+  tiktok:   { tag:"tt", name:"tiktok",    sites:["tiktok.com"] },
+  threads:  { tag:"th", name:"threads",   sites:["threads.net","threads.com"] },
+  facebook: { tag:"fb", name:"facebook",  sites:["facebook.com"] },
+  youtube:  { tag:"yt", name:"youtube",   sites:["youtube.com"] },
+  reddit:   { tag:"rd", name:"reddit",    sites:["reddit.com"] }
 };
-const selected = new Set(["instagram"]);
+const state = { sel:new Set(["instagram","x","tiktok"]), excl:true, intext:false, tbs:"" };
 
-const platsEl = document.getElementById("plats");
-for (const [key, p] of Object.entries(PLATFORMS)) {
+const $ = id => document.getElementById(id);
+const platsEl = $("plats");
+for (const [k,p] of Object.entries(PLATFORMS)) {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "chip"; b.textContent = p.name;
-  b.setAttribute("aria-pressed", selected.has(key));
-  b.onclick = () => {
-    selected.has(key) ? selected.delete(key) : selected.add(key);
-    b.setAttribute("aria-pressed", selected.has(key));
-  };
+  b.type="button"; b.className="t"; b.textContent=p.name; b.dataset.k=k;
+  b.onclick=()=>{ state.sel.has(k)?state.sel.delete(k):state.sel.add(k); sync(); };
   platsEl.appendChild(b);
 }
+$("excl").onclick=()=>{ state.excl=!state.excl; sync(); };
+$("intext").onclick=()=>{ state.intext=!state.intext; sync(); };
+$("tbs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ state.tbs=b.dataset.v; sync(); });
 
-const clean = s => s.trim().replace(/^@+/, "").replace(/\s+/g, "");
-const siteClause = sites => sites.length === 1 ? `site:${sites[0]}` : "(" + sites.map(s => `site:${s}`).join(" OR ") + ")";
-const exclClause = (sites, u) => sites.map(s => `-inurl:${s}/${u}`).join(" ");
+const clean = s => s.trim().replace(/^@+/,"").replace(/[\s"]+/g,"");
+const siteOf = s => s.length===1 ? `site:${s[0]}` : "(" + s.map(x=>`site:${x}`).join(" OR ") + ")";
 
-function buildQueries(key, u, opts) {
-  const p = PLATFORMS[key], S = siteClause(p.sites);
-  const term = opts.intext ? `intext:"${u}"` : `"${u}"`;
-  const ex = opts.excl ? " " + exclClause(p.sites, u) : "";
-  const list = [
-    { t: "Yorumlar & bahsetmeler", d: "Kullanıcı adının geçtiği tüm sayfalar (yorum yaptığı gönderiler dahil).", q: `${S} ${term}${ex}` },
-    { t: "@etiketlenmeler", d: "Başkalarının @kullaniciadi şeklinde etiketlediği gönderiler.", q: `${S} "@${u}"${ex}` },
-    { t: "Profil sayfası", d: "Kullanıcının kendi profil / gönderi sayfaları.", q: `${S} inurl:${u}` }
+function queriesFor(k,u){
+  const p=PLATFORMS[k], S=siteOf(p.sites);
+  const term = state.intext ? `intext:"${u}"` : `"${u}"`;
+  const ex = state.excl ? " " + p.sites.map(s=>`-inurl:${s}/${u}`).join(" ") : "";
+  const L = [
+    ["yorum/bahsetme", `${S} ${term}${ex}`],
+    ["@etiket",        `${S} "@${u}"${ex}`],
+    ["profil",         `${S} inurl:${u}`]
   ];
-  if (key === "instagram") list.push({ t: "Gönderi & Reels", d: "Sadece gönderi (/p/) ve reels sayfalarında geçenler.", q: `(site:instagram.com/p OR site:instagram.com/reel) ${term}` });
-  if (key === "x") list.push({ t: "Yanıtlar", d: "Kullanıcıya verilen veya onun yazdığı yanıtlar.", q: `${S} ("Replying to @${u}" OR "@${u}")` });
-  if (key === "tiktok") list.push({ t: "Videolar", d: "Sadece video sayfalarında geçenler.", q: `site:tiktok.com inurl:video ${term}${ex}` });
-  return list;
+  if(k==="instagram") L.push(["gönderi+reels", `(site:instagram.com/p OR site:instagram.com/reel) ${term}`]);
+  if(k==="x")         L.push(["yanıtlar",      `${S} ("Replying to @${u}" OR "@${u}")${ex}`]);
+  if(k==="tiktok")    L.push(["video",         `site:tiktok.com inurl:video ${term}${ex}`]);
+  if(k==="reddit")    L.push(["kullanıcı",     `site:reddit.com inurl:user/${u}`]);
+  return L;
 }
+const gUrl = q => "https://www.google.com/search?q=" + encodeURIComponent(q) + (state.tbs ? "&tbs="+state.tbs : "");
 
-const gUrl = (q, tbs) => "https://www.google.com/search?q=" + encodeURIComponent(q) + (tbs ? "&tbs=" + tbs : "");
-let allUrls = [];
+function hl(q){
+  const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  return q.split(/("[^"]*"|-?inurl:|intext:|site:|\bOR\b)/).map(t=>{
+    if(!t) return "";
+    if(t[0]==='"') return '<span class="s">'+esc(t)+'</span>';
+    if(/^(-?inurl:|intext:|site:|OR)$/.test(t)) return '<span class="op">'+esc(t)+'</span>';
+    return esc(t);
+  }).join("");
+}
+let urls=[];
+function sync(){
+  platsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",state.sel.has(b.dataset.k)));
+  $("excl").setAttribute("aria-pressed",state.excl);
+  $("intext").setAttribute("aria-pressed",state.intext);
+  $("tbs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.tbs));
 
-document.getElementById("f").onsubmit = e => {
-  e.preventDefault();
-  const u = clean(document.getElementById("u").value);
-  const out = document.getElementById("out");
-  out.innerHTML = ""; allUrls = [];
-  if (!u || !selected.size) {
-    out.innerHTML = `<div class="empty">${!u ? "Önce bir kullanıcı adı gir." : "En az bir platform seç."}</div>`;
-    document.getElementById("openAll").disabled = true; return;
-  }
-  const opts = { excl: document.getElementById("excl").checked, intext: document.getElementById("intext").checked };
-  const tbs = document.getElementById("tbs").value;
-  for (const key of selected) {
-    for (const item of buildQueries(key, u, opts)) {
-      const url = gUrl(item.q, tbs); allUrls.push(url);
-      const c = document.createElement("div"); c.className = "card";
-      c.innerHTML = `<h3></h3><p></p><div class="q"></div>
-        <div class="row"><a class="btn" target="_blank" rel="noopener noreferrer">Google'da ara ↗</a>
-        <button class="btn sec" type="button">Sorguyu kopyala</button></div>`;
-      c.querySelector("h3").textContent = item.t;
-      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = PLATFORMS[key].name;
-      c.querySelector("h3").appendChild(tag);
-      c.querySelector("p").textContent = item.d;
-      c.querySelector(".q").textContent = item.q;
-      c.querySelector("a").href = url;
-      const cp = c.querySelector("button");
-      cp.onclick = async () => {
-        try { await navigator.clipboard.writeText(item.q); cp.textContent = "Kopyalandı ✓"; }
-        catch { cp.textContent = "Kopyalanamadı"; }
-        setTimeout(() => cp.textContent = "Sorguyu kopyala", 1500);
-      };
-      out.appendChild(c);
+  const u = clean($("u").value);
+  const out=$("out"); out.innerHTML=""; urls=[];
+  if(!u || !state.sel.size){
+    out.innerHTML=`<li class="empty" style="display:block">${!u?"bir kullanıcı adı yaz, sorgular yazarken oluşur.":"en az bir platform seç."}</li>`;
+    $("count").textContent="sorgu yok"; $("openAll").disabled=true;
+  } else {
+    for(const k of Object.keys(PLATFORMS)){
+      if(!state.sel.has(k)) continue;
+      for(const [label,q] of queriesFor(k,u)){
+        const url=gUrl(q); urls.push(url);
+        const li=document.createElement("li");
+        li.innerHTML=`<span class="pf"></span><span class="lb"></span><span class="q"></span>
+          <span class="acts"><a class="act" target="_blank" rel="noopener noreferrer">[ara]</a><button type="button" class="act">[kopyala]</button></span>`;
+        li.querySelector(".pf").textContent=PLATFORMS[k].tag;
+        li.querySelector(".lb").textContent=label;
+        li.querySelector(".q").innerHTML=hl(q);
+        li.querySelector("a").href=url;
+        const cp=li.querySelector("button");
+        cp.onclick=async()=>{
+          try{ await navigator.clipboard.writeText(q); cp.textContent="[kopyalandı]"; }
+          catch{ cp.textContent="[olmadı]"; }
+          setTimeout(()=>cp.textContent="[kopyala]",1400);
+        };
+        out.appendChild(li);
+      }
     }
+    $("count").innerHTML=`<strong>${urls.length}</strong> sorgu hazır, hedef @${u.replace(/</g,"&lt;")}`;
+    $("openAll").disabled=false;
   }
-  document.getElementById("openAll").disabled = false;
-};
-
-document.getElementById("openAll").onclick = () => {
-  allUrls.forEach(u => window.open(u, "_blank", "noopener"));
-};
-
-// URL ile ön doldurma: ?u=kullanici&p=instagram,x
-const params = new URLSearchParams(location.search);
-if (params.get("u")) {
-  document.getElementById("u").value = params.get("u");
-  const ps = (params.get("p") || "").split(",").filter(k => PLATFORMS[k]);
-  if (ps.length) {
-    selected.clear(); ps.forEach(k => selected.add(k));
-    platsEl.querySelectorAll(".chip").forEach((b, i) => b.setAttribute("aria-pressed", selected.has(Object.keys(PLATFORMS)[i])));
-  }
-  document.getElementById("f").requestSubmit();
+  const qs=new URLSearchParams();
+  if(u) qs.set("u",u);
+  qs.set("p",[...state.sel].join(","));
+  history.replaceState(null,"","?"+qs.toString());
+  fieldTarget(u);
 }
+$("u").addEventListener("input",sync);
+$("u").addEventListener("keydown",e=>{ if(e.key==="Enter" && urls[0]) window.open(urls[0],"_blank","noopener"); });
+$("openAll").onclick=()=>urls.forEach(x=>window.open(x,"_blank","noopener"));
+
+/* ---------- ascii field ---------- */
+const LOGO = (()=>{
+  const F = {
+    s:["████","█   ","████","   █","████"],
+    o:["████","█  █","█  █","█  █","████"],
+    c:["████","█   ","█   ","█   ","████"],
+    i:["███"," █ "," █ "," █ ","███"],
+    a:["████","█  █","████","█  █","█  █"],
+    l:["█   ","█   ","█   ","█   ","████"],
+    d:["███ ","█  █","█  █","█  █","███ "],
+    r:["███ ","█  █","███ ","█ █ ","█  █"],
+    k:["█  █","█ █ ","██  ","█ █ ","█  █"]
+  };
+  return [0,1,2,3,4].map(r=>[..."socialdork"].map(ch=>F[ch][r]).join(" "));
+})();
+const RAMP=" .:-=+*#%";
+const field=$("field");
+let seed=0, target="", scan=-1, cw=8;
+function hash(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return (h>>>0)/4294967295; }
+function fieldTarget(u){ if(u!==target){ target=u; seed=hash(u||"socialdork")*40; scan=0; } if(reduce) draw(performance.now()); }
+function measure(){
+  const s=document.createElement("span"); s.textContent="M".repeat(50); field.appendChild(s);
+  cw=s.getBoundingClientRect().width/50; s.remove();
+}
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function draw(now){
+  const t=now/1000;
+  const cols=Math.max(40,Math.floor(field.clientWidth/cw));
+  const rows=14;
+  const left=Math.max(1,Math.round((document.querySelector("main").getBoundingClientRect().left+20)/cw)-0);
+  const lx=Math.min(left, Math.max(1, cols-LOGO[0].length-1)), ly=3;
+  const status = `> hedef=${target?"@"+target:"(yok)"}  sorgu=${urls.length}  motor=google`;
+  const cx=cols*0.72, cy=rows*0.5;
+  let html="";
+  for(let y=0;y<rows;y++){
+    let line="";
+    for(let x=0;x<cols;x++){
+      const lr=y-ly, lc=x-lx;
+      if(lr>=0 && lr<LOGO.length && lc>=0 && lc<LOGO[0].length){
+        const ch=LOGO[lr][lc]; line+= ch===" " ? " " : "<b>"+(ch==="<"?"&lt;":ch)+"</b>"; continue;
+      }
+      if(y===ly+LOGO.length+2 && lc>=0 && lc<status.length){ const ch=status[lc]; line+="<u>"+(ch==="<"?"&lt;":ch==="&"?"&amp;":ch)+"</u>"; continue; }
+      const near = (lr>=-1 && lr<=LOGO.length && lc>=-2 && lc<LOGO[0].length+2) || (y===ly+LOGO.length+2 && lc>=-1 && lc<=status.length+1);
+      if(near){ line+=" "; continue; }
+      const dx=(x-cx)/cols*3, dy=(y-cy)/rows*1.4;
+      let v = Math.sin(x*0.09+t*0.45+seed) + Math.sin(y*0.42-t*0.35+seed*0.7)
+            + Math.sin((x*0.05+y*0.2)+t*0.25) + Math.cos(Math.hypot(dx,dy)*5.5 - t*0.9 + seed*0.3);
+      v=(v+4)/8;
+      v*= Math.min(1, x/(cols*0.35)) ;        // fade towards the logo side
+      let idx=Math.max(0,Math.min(RAMP.length-1,Math.floor(v*RAMP.length)));
+      let ch=RAMP[idx];
+      if(scan>=0 && Math.abs(x-scan)<1.5 && ch!==" ") { line+="<i>"+(ch==="<"?"&lt;":ch)+"</i>"; continue; }
+      line+= idx>=RAMP.length-1 ? "<i>"+ch+"</i>" : ch;
+    }
+    html+=line+"\n";
+  }
+  field.innerHTML=html;
+  if(scan>=0){ scan+=3; if(scan>cols) scan=-1; }
+}
+let last=0;
+function loop(now){ if(now-last>70){ draw(now); last=now; } requestAnimationFrame(loop); }
+
+/* ---------- init ---------- */
+const P=new URLSearchParams(location.search);
+if(P.get("u")) $("u").value=P.get("u");
+if(P.get("p")!==null){ const ps=P.get("p").split(",").filter(k=>PLATFORMS[k]); state.sel=new Set(ps); }
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ measure(); sync(); reduce?draw(0):requestAnimationFrame(loop); });
+addEventListener("resize",()=>{ measure(); if(reduce) draw(0); });
 </script>
 </body>
 </html>
