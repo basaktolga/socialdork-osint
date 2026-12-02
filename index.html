@@ -505,6 +505,8 @@ const ERR={
   not_configured:"İçerik çekme henüz açılmadı: sunucuda arama API anahtarı tanımlı değil. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
   bad_key:"Arama API anahtarı geçersiz ya da kredisi bitmiş. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
   rate_limited:"Çok hızlı arama yapıldı. Bir dakika sonra tekrar dene.",
+  ip_daily_limit:"Bugünkü arama hakkın doldu. Yarın tekrar dene ya da aşağıdaki sorgularla Google'da kendin ara.",
+  global_daily_limit:"Sitenin bugünkü arama kotası doldu. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
   upstream:"Arama servisine şu an ulaşılamıyor. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
   network:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene."
 };
@@ -705,7 +707,7 @@ syncUI(); layoutOrbit();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{
   adam.resize(); zeus.resize(); layoutOrbit();
   if(!reduce) requestAnimationFrame(loop);
-  if(P0.get("u")){ $("u").value=P0.get("u"); $("f").requestSubmit(); }
+  if(P0.get("u")){ $("u").value=clean(P0.get("u")).slice(0,40); }
 });
 </script>
 </body>

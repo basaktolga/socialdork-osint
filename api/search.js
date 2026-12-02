@@ -3,7 +3,7 @@
 // returns normalized results. Uses SerpApi if SERPAPI_KEY is set, else Serper. The dork is built here, so the endpoint can only
 // run socialdork queries, not arbitrary searches. Needs SERPER_API_KEY.
 // Every valid search is logged (username, IP, approximate location) for /admin.
-import { logSearch, clientInfo, readBody } from "../lib/store.js";
+import { logSearch, clientInfo, readBody, sameOriginJson, checkSearchQuota } from "../lib/store.js";
 
 const PLATFORMS = {
   instagram: ["instagram.com"],
@@ -112,6 +112,7 @@ function fixText(t) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
+  if (!sameOriginJson(req)) return res.status(403).json({ error: "forbidden" });
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
   if (limited(ip)) return res.status(429).json({ error: "rate_limited" });
@@ -128,6 +129,10 @@ export default async function handler(req, res) {
   const serpapiKey = (process.env.SERPAPI_KEY || "").trim();
   const serperKey = (process.env.SERPER_API_KEY || "").trim();
   const key = serpapiKey || serperKey;
+  if (key) {
+    const over = await checkSearchQuota(who.ip);
+    if (over) return res.status(429).json({ error: over === "ip" ? "ip_daily_limit" : "global_daily_limit" });
+  }
   const run = serpapiKey ? serpapi : serper;
   if (!key) {
     await logSearch({ u, platforms, tbs, excl, intext, ...who, results: null, note: "api_key_missing" });
