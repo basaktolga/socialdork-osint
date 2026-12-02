@@ -69,6 +69,7 @@ async function serpapi(q, tbs, key) {
     console.error("serpapi error", j.error);
     const err = new Error(j.error); err.status = /invalid api key|run out/i.test(j.error) ? 401 : 502; throw err;
   }
+  console.log("serpapi dbg", JSON.stringify({ sent: q, got: j.search_parameters?.q, shown: j.search_information?.query_displayed, state: j.search_information?.organic_results_state, n: (j.organic_results || []).length, hosts: (j.organic_results || []).slice(0, 5).map((o) => { try { return new URL(o.link).hostname; } catch { return "?"; } }) }));
   const st = j.search_information?.organic_results_state;
   if (st && st !== "Results for exact spelling") console.log("serpapi state", st, "|", q);
   return (Array.isArray(j.organic_results) ? j.organic_results : []).map((o) => ({
