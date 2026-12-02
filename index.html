@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialDork — Kullanıcı Adı OSINT</title>
+<meta name="description" content="Instagram, X ve TikTok'ta bir kullanıcı adının izini Google dork sorgularıyla sürün.">
+<style>
+  :root{
+    --bg:#0b0d10;--panel:#12161b;--line:#222a33;--txt:#e6edf3;--mut:#8b98a5;
+    --acc:#3ddc97;--acc2:#1f6f4d;--warn:#f0b429;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:32px 18px 60px}
+  header h1{margin:0;font:700 28px/1.1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.5px}
+  header h1 span{color:var(--acc)}
+  header p{margin:8px 0 0;color:var(--mut)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
+  label.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:8px}
+  .userrow{display:flex;align-items:center;background:#0d1115;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+  .userrow:focus-within{border-color:var(--acc)}
+  .userrow b{color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+  .userrow input{flex:1;background:none;border:0;color:var(--txt);font:16px ui-monospace,Menlo,monospace;padding:13px 6px;outline:none;min-width:0}
+  .platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{cursor:pointer;border:1px solid var(--line);background:#0d1115;color:var(--txt);border-radius:999px;padding:8px 14px;font-size:14px;user-select:none}
+  .chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc2);color:#fff}
+  .opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;color:var(--mut);font-size:14px}
+  .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .opts select{background:#0d1115;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  .btn{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:15px;background:var(--acc);color:#04120b}
+  .btn.sec{background:#1b222a;color:var(--txt);border:1px solid var(--line);font-weight:500;padding:8px 12px;font-size:13px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .results{margin-top:22px;display:grid;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#1b222a;color:var(--mut);font-weight:500}
+  .card p{margin:0 0 10px;color:var(--mut);font-size:13px}
+  .q{font:13px/1.45 ui-monospace,Menlo,monospace;background:#0b0e12;border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-all;color:#b9f6d9}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .row a{text-decoration:none}
+  .empty{color:var(--mut);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:12px}
+  .note{margin-top:28px;color:var(--mut);font-size:13px;border-left:3px solid var(--warn);padding:4px 12px}
+  footer{margin-top:30px;color:var(--mut);font-size:12px;text-align:center}
+  footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Social<span>Dork</span>_</h1>
+    <p>Bir kullanıcı adının Instagram, X ve TikTok'taki izlerini (yorumlar, etiketlenmeler, bahsetmeler) Google üzerinden ara.</p>
+  </header>
+
+  <form class="panel" id="f" autocomplete="off">
+    <label class="lbl" for="u">Kullanıcı adı</label>
+    <div class="userrow"><b>@</b><input id="u" placeholder="kullaniciadi" spellcheck="false" autocapitalize="off"></div>
+
+    <label class="lbl" style="margin-top:18px">Platform</label>
+    <div class="platforms" id="plats"></div>
+
+    <div class="opts">
+      <label><input type="checkbox" id="excl" checked> Kendi profil sayfasını hariç tut</label>
+      <label><input type="checkbox" id="intext"> Sadece metin içinde (intext:)</label>
+      <label>Zaman:
+        <select id="tbs">
+          <option value="">Tümü</option>
+          <option value="qdr:d">Son 24 saat</option>
+          <option value="qdr:w">Son hafta</option>
+          <option value="qdr:m">Son ay</option>
+          <option value="qdr:y">Son yıl</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit" id="go">Sorguları Oluştur</button>
+      <button class="btn sec" type="button" id="openAll" disabled>Hepsini yeni sekmede aç</button>
+    </div>
+  </form>
+
+  <div class="results" id="out"><div class="empty">Kullanıcı adı gir, platform seç, sorgular burada çıkacak.</div></div>
+
+  <div class="note">Google sadece dizine eklediği herkese açık sayfaları gösterir; gizli hesaplar ve giriş gerektiren içerikler çıkmaz. Sonuç gelmezse farklı sorgu türlerini dene. Bu aracı yalnızca yasal ve etik amaçlarla kullan.</div>
+  <footer>SocialDork · Arama tamamen tarayıcında oluşturulur, hiçbir veri saklanmaz.</footer>
+</div>
+
+<script>
+const PLATFORMS = {
+  instagram: { name: "Instagram", sites: ["instagram.com"] },
+  x:         { name: "X / Twitter", sites: ["x.com", "twitter.com"] },
+  tiktok:    { name: "TikTok", sites: ["tiktok.com"] },
+  threads:   { name: "Threads", sites: ["threads.net", "threads.com"] },
+  facebook:  { name: "Facebook", sites: ["facebook.com"] },
+  youtube:   { name: "YouTube", sites: ["youtube.com"] },
+  reddit:    { name: "Reddit", sites: ["reddit.com"] }
+};
+const selected = new Set(["instagram"]);
+
+const platsEl = document.getElementById("plats");
+for (const [key, p] of Object.entries(PLATFORMS)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = p.name;
+  b.setAttribute("aria-pressed", selected.has(key));
+  b.onclick = () => {
+    selected.has(key) ? selected.delete(key) : selected.add(key);
+    b.setAttribute("aria-pressed", selected.has(key));
+  };
+  platsEl.appendChild(b);
+}
+
+const clean = s => s.trim().replace(/^@+/, "").replace(/\s+/g, "");
+const siteClause = sites => sites.length === 1 ? `site:${sites[0]}` : "(" + sites.map(s => `site:${s}`).join(" OR ") + ")";
+const exclClause = (sites, u) => sites.map(s => `-inurl:${s}/${u}`).join(" ");
+
+function buildQueries(key, u, opts) {
+  const p = PLATFORMS[key], S = siteClause(p.sites);
+  const term = opts.intext ? `intext:"${u}"` : `"${u}"`;
+  const ex = opts.excl ? " " + exclClause(p.sites, u) : "";
+  const list = [
+    { t: "Yorumlar & bahsetmeler", d: "Kullanıcı adının geçtiği tüm sayfalar (yorum yaptığı gönderiler dahil).", q: `${S} ${term}${ex}` },
+    { t: "@etiketlenmeler", d: "Başkalarının @kullaniciadi şeklinde etiketlediği gönderiler.", q: `${S} "@${u}"${ex}` },
+    { t: "Profil sayfası", d: "Kullanıcının kendi profil / gönderi sayfaları.", q: `${S} inurl:${u}` }
+  ];
+  if (key === "instagram") list.push({ t: "Gönderi & Reels", d: "Sadece gönderi (/p/) ve reels sayfalarında geçenler.", q: `(site:instagram.com/p OR site:instagram.com/reel) ${term}` });
+  if (key === "x") list.push({ t: "Yanıtlar", d: "Kullanıcıya verilen veya onun yazdığı yanıtlar.", q: `${S} ("Replying to @${u}" OR "@${u}")` });
+  if (key === "tiktok") list.push({ t: "Videolar", d: "Sadece video sayfalarında geçenler.", q: `site:tiktok.com inurl:video ${term}${ex}` });
+  return list;
+}
+
+const gUrl = (q, tbs) => "https://www.google.com/search?q=" + encodeURIComponent(q) + (tbs ? "&tbs=" + tbs : "");
+let allUrls = [];
+
+document.getElementById("f").onsubmit = e => {
+  e.preventDefault();
+  const u = clean(document.getElementById("u").value);
+  const out = document.getElementById("out");
+  out.innerHTML = ""; allUrls = [];
+  if (!u || !selected.size) {
+    out.innerHTML = `<div class="empty">${!u ? "Önce bir kullanıcı adı gir." : "En az bir platform seç."}</div>`;
+    document.getElementById("openAll").disabled = true; return;
+  }
+  const opts = { excl: document.getElementById("excl").checked, intext: document.getElementById("intext").checked };
+  const tbs = document.getElementById("tbs").value;
+  for (const key of selected) {
+    for (const item of buildQueries(key, u, opts)) {
+      const url = gUrl(item.q, tbs); allUrls.push(url);
+      const c = document.createElement("div"); c.className = "card";
+      c.innerHTML = `<h3></h3><p></p><div class="q"></div>
+        <div class="row"><a class="btn" target="_blank" rel="noopener noreferrer">Google'da ara ↗</a>
+        <button class="btn sec" type="button">Sorguyu kopyala</button></div>`;
+      c.querySelector("h3").textContent = item.t;
+      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = PLATFORMS[key].name;
+      c.querySelector("h3").appendChild(tag);
+      c.querySelector("p").textContent = item.d;
+      c.querySelector(".q").textContent = item.q;
+      c.querySelector("a").href = url;
+      const cp = c.querySelector("button");
+      cp.onclick = async () => {
+        try { await navigator.clipboard.writeText(item.q); cp.textContent = "Kopyalandı ✓"; }
+        catch { cp.textContent = "Kopyalanamadı"; }
+        setTimeout(() => cp.textContent = "Sorguyu kopyala", 1500);
+      };
+      out.appendChild(c);
+    }
+  }
+  document.getElementById("openAll").disabled = false;
+};
+
+document.getElementById("openAll").onclick = () => {
+  allUrls.forEach(u => window.open(u, "_blank", "noopener"));
+};
+
+// URL ile ön doldurma: ?u=kullanici&p=instagram,x
+const params = new URLSearchParams(location.search);
+if (params.get("u")) {
+  document.getElementById("u").value = params.get("u");
+  const ps = (params.get("p") || "").split(",").filter(k => PLATFORMS[k]);
+  if (ps.length) {
+    selected.clear(); ps.forEach(k => selected.add(k));
+    platsEl.querySelectorAll(".chip").forEach((b, i) => b.setAttribute("aria-pressed", selected.has(Object.keys(PLATFORMS)[i])));
+  }
+  document.getElementById("f").requestSubmit();
+}
+</script>
+</body>
+</html>
