@@ -28,6 +28,17 @@ function limited(ip) {
   return arr.length > 12;
 }
 
+// Server-side variants, tried in order until one returns on-platform results.
+// -inurl: is left out on purpose: combined with site: it can make Google drop
+// the site restriction. The account's own pages are filtered in code instead.
+function variants(key, u, intext) {
+  const sites = PLATFORMS[key];
+  const S = sites.length === 1 ? `site:${sites[0]}` : "(" + sites.map((s) => `site:${s}`).join(" OR ") + ")";
+  const term = intext ? `intext:"${u}"` : `"${u}"`;
+  const name = { instagram: "instagram", x: "twitter", tiktok: "tiktok", threads: "threads", facebook: "facebook", youtube: "youtube", reddit: "reddit" }[key];
+  return [`${S} ${term}`, `"${u}" ${name}`];
+}
+
 function dork(key, u, excl, intext) {
   const sites = PLATFORMS[key];
   const S = sites.length === 1 ? `site:${sites[0]}` : "(" + sites.map((s) => `site:${s}`).join(" OR ") + ")";
@@ -69,7 +80,6 @@ async function serpapi(q, tbs, key) {
     console.error("serpapi error", j.error);
     const err = new Error(j.error); err.status = /invalid api key|run out/i.test(j.error) ? 401 : 502; throw err;
   }
-  console.log("serpapi dbg", JSON.stringify({ sent: q, got: j.search_parameters?.q, shown: j.search_information?.query_displayed, state: j.search_information?.organic_results_state, n: (j.organic_results || []).length, hosts: (j.organic_results || []).slice(0, 5).map((o) => { try { return new URL(o.link).hostname; } catch { return "?"; } }) }));
   const st = j.search_information?.organic_results_state;
   if (st && st !== "Results for exact spelling") console.log("serpapi state", st, "|", q);
   return (Array.isArray(j.organic_results) ? j.organic_results : []).map((o) => ({
@@ -126,9 +136,15 @@ export default async function handler(req, res) {
 
   const settled = await Promise.allSettled(
     platforms.map(async (p) => {
-      const q = dork(p, u, excl, intext);
-      const items = await run(q, tbs, key);
-      return { platform: p, query: q, items };
+      let last = { platform: p, query: "", items: [] };
+      for (const q of variants(p, u, intext)) {
+        const items = await run(q, tbs, key);
+        const usable = items.filter((it) => it?.link && hostOk(it.link, PLATFORMS[p]) && !(excl && isOwn(it.link, u)));
+        console.log("variant", p, JSON.stringify(q), "raw", items.length, "usable", usable.length);
+        last = { platform: p, query: q, items };
+        if (usable.length) break;
+      }
+      return last;
     })
   );
 
