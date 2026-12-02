@@ -1,6 +1,6 @@
 // POST /api/search  { u, platforms[], excl, intext, tbs }
 // Runs one Google query per platform through Serper (https://serper.dev) and
-// returns normalized results. The dork is built here, so the endpoint can only
+// returns normalized results. Uses SerpApi if SERPAPI_KEY is set, else Serper. The dork is built here, so the endpoint can only
 // run socialdork queries, not arbitrary searches. Needs SERPER_API_KEY.
 // Every valid search is logged (username, IP, approximate location) for /admin.
 import { logSearch, clientInfo, readBody } from "../lib/store.js";
@@ -36,6 +36,15 @@ function dork(key, u, excl, intext) {
   return `${S} ${term}${ex}`;
 }
 
+async function upstreamError(r, who) {
+  const text = await r.text().catch(() => "");
+  console.error(who + " error", r.status, text.slice(0, 300));
+  const err = new Error("upstream " + r.status);
+  err.status = r.status;
+  return err;
+}
+
+// Serper (serper.dev). Note: free Serper accounts reject operators like site:.
 async function serper(q, tbs, key) {
   const body = { q, num: 20 };
   if (tbs) body.tbs = tbs;
@@ -44,15 +53,25 @@ async function serper(q, tbs, key) {
     headers: { "X-API-KEY": key, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!r.ok) {
-    const text = await r.text().catch(() => "");
-    console.error("serper error", r.status, text.slice(0, 300));
-    const err = new Error("upstream " + r.status);
-    err.status = r.status;
-    throw err;
-  }
+  if (!r.ok) throw await upstreamError(r, "serper");
   const j = await r.json();
   return Array.isArray(j.organic) ? j.organic : [];
+}
+
+// SerpApi (serpapi.com), Google engine.
+async function serpapi(q, tbs, key) {
+  const qs = new URLSearchParams({ engine: "google", q, api_key: key, hl: "tr" });
+  if (tbs) qs.set("tbs", tbs);
+  const r = await fetch("https://serpapi.com/search.json?" + qs);
+  if (!r.ok) throw await upstreamError(r, "serpapi");
+  const j = await r.json();
+  if (j.error && !/hasn't returned any results/i.test(j.error)) {
+    console.error("serpapi error", j.error);
+    const err = new Error(j.error); err.status = /invalid api key|run out/i.test(j.error) ? 401 : 502; throw err;
+  }
+  return (Array.isArray(j.organic_results) ? j.organic_results : []).map((o) => ({
+    title: o.title, link: o.link, snippet: o.snippet, date: o.date,
+  }));
 }
 
 export default async function handler(req, res) {
@@ -71,7 +90,10 @@ export default async function handler(req, res) {
   const excl = b.excl !== false, intext = b.intext === true;
   const who = clientInfo(req);
 
-  const key = (process.env.SERPER_API_KEY || "").trim();
+  const serpapiKey = (process.env.SERPAPI_KEY || "").trim();
+  const serperKey = (process.env.SERPER_API_KEY || "").trim();
+  const key = serpapiKey || serperKey;
+  const run = serpapiKey ? serpapi : serper;
   if (!key) {
     await logSearch({ u, platforms, tbs, excl, intext, ...who, results: null, note: "api_key_missing" });
     return res.status(503).json({ error: "not_configured" });
@@ -80,7 +102,7 @@ export default async function handler(req, res) {
   const settled = await Promise.allSettled(
     platforms.map(async (p) => {
       const q = dork(p, u, excl, intext);
-      const items = await serper(q, tbs, key);
+      const items = await run(q, tbs, key);
       return { platform: p, query: q, items };
     })
   );
