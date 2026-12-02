@@ -1,5 +1,9 @@
 {
   "buildCommand": "sh build.sh",
   "outputDirectory": "public",
-  "installCommand": "true"
+  "installCommand": "npm install",
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] }
+  ]
 }

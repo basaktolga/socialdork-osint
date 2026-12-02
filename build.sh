@@ -4,7 +4,7 @@
 set -e
 UA="socialdork-build/1.0 (https://social-dork.vercel.app)"
 mkdir -p public/img
-cp index.html public/
+cp index.html admin.html public/
 if [ -f img/adam.jpg ]; then cp img/adam.jpg public/img/; else
   curl -fsSL -A "$UA" -o public/img/adam.jpg "https://upload.wikimedia.org/wikipedia/commons/0/0f/Creation_of_Adam%2C_Michelangelo_%281475%E2%80%931564%29%2C_circa_1511.jpg"; fi
 if [ -f img/zeus.jpg ]; then cp img/zeus.jpg public/img/; else

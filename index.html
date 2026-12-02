@@ -87,6 +87,7 @@ nav .links a:hover{color:var(--cream);background:rgba(244,227,198,.06)}
 .chip{padding:6px 12px;border-radius:999px;border:1px solid rgba(244,227,198,.10);background:rgba(30,14,8,.4);color:var(--sand);transition:all .2s}
 .chip[aria-pressed="true"]{color:var(--cream);border-color:rgba(244,227,198,.3);background:rgba(90,44,26,.55)}
 .filters .sep{flex:1}
+.privacy{margin:10px 4px 0;font-size:12px;color:var(--muted)}
 .seg{display:inline-flex;border-radius:999px;border:1px solid rgba(244,227,198,.10);background:rgba(30,14,8,.4);padding:2px}
 .seg button{padding:4px 10px;border-radius:999px;color:var(--muted);font:12px var(--mono)}
 .seg button[aria-pressed="true"]{background:rgba(244,227,198,.14);color:var(--cream)}
@@ -130,6 +131,38 @@ nav .links a:hover{color:var(--cream);background:rgba(244,227,198,.06)}
 .row .copy.ok{color:var(--sky);border-color:rgba(169,188,192,.4)}
 .reveal{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- posts ---------- */
+.rnote{margin:-10px 0 20px;color:var(--muted);font-size:13px;max-width:70ch}
+.rnote.warn{color:var(--sand);background:rgba(181,88,47,.12);border:1px solid rgba(211,154,92,.25);padding:12px 16px;border-radius:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:13px;color:var(--sand);border:1px solid rgba(244,227,198,.10);background:rgba(244,227,198,.03)}
+.tabs button svg{width:14px;height:14px}
+.tabs button small{font:11px var(--mono);color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--cream);background:rgba(244,227,198,.10);border-color:rgba(244,227,198,.28)}
+#posts{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:rgba(36,17,10,.6)}
+.post{display:grid;grid-template-columns:38px 1fr;gap:14px;padding:18px 20px;text-decoration:none;border-bottom:1px solid rgba(244,227,198,.06);transition:background .15s}
+.post:last-child{border-bottom:0}
+.post:hover,.post:focus-visible{background:rgba(244,227,198,.045)}
+.post .pi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(244,227,198,.05);border:1px solid rgba(244,227,198,.08);color:var(--sand)}
+.post .pi svg{width:18px;height:18px}
+.post .meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:13px;color:var(--muted)}
+.post .meta b{color:var(--cream);font-weight:500;font-size:14px}
+.post .said{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--cream);max-width:72ch}
+.post .said::before{content:"\201C";color:var(--ochre);margin-right:2px}
+.post .said::after{content:"\201D";color:var(--ochre);margin-left:1px}
+.post .ctx{margin:6px 0 0;font-size:13.5px;color:var(--sand);max-width:78ch}
+.post mark{background:rgba(211,154,92,.22);color:var(--cream);border-radius:4px;padding:0 3px}
+.post .go-post{margin-top:10px;font-size:12.5px;color:var(--sky);font-family:var(--mono);word-break:break-all}
+.empty{padding:28px 22px;color:var(--sand)}
+.dorks{margin-top:26px;border-radius:22px;border:1px solid var(--line);background:rgba(36,17,10,.35)}
+.dorks summary{cursor:pointer;padding:16px 20px;font-weight:500;list-style:none;display:flex;align-items:center;gap:10px}
+.dorks summary::-webkit-details-marker{display:none}
+.dorks summary small{color:var(--muted);font:12px var(--mono);font-weight:400}
+.dorks summary .chev{margin-left:auto;color:var(--muted);font:13px var(--mono)}
+.dorks[open] summary .chev{transform:rotate(90deg)}
+.dorks .dbody{padding:0 14px 14px}
+.dorks .dacts{display:flex;justify-content:flex-end;margin:0 4px 12px}
 
 /* ---------- how ---------- */
 .how{padding:90px clamp(16px,4vw,48px) 70px;background:linear-gradient(180deg,var(--bg),#160a06)}
@@ -242,6 +275,7 @@ footer p{margin:0;max-width:60ch}
           <button type="button" data-v="qdr:y" aria-pressed="false">1y</button>
         </span>
       </div>
+      <p class="privacy">Aramalar IP adresin ve yaklaşık konumunla birlikte kaydedilir.</p>
       <div class="think" id="think" hidden role="status" aria-live="polite">
         <canvas id="led" width="80" height="80"></canvas>
         <div><span class="tw">Düşünüyor</span><span class="ts" id="tstat"></span></div>
@@ -254,12 +288,18 @@ footer p{margin:0;max-width:60ch}
   <div class="results-inner">
     <div class="rhead">
       <h2 id="rtitle"></h2>
-      <div class="acts">
-        <button class="btn" type="button" id="again">Yeni arama</button>
-        <button class="btn solid" type="button" id="openAll" title="Tarayıcın açılır pencere izni isteyebilir"><svg><use href="#i-google"/></svg>Hepsini aç</button>
-      </div>
+      <div class="acts"><button class="btn" type="button" id="again">Yeni arama</button></div>
     </div>
-    <div id="groups"></div>
+    <p class="rnote" id="rnote"></p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Platforma göre süz"></div>
+    <div id="posts"></div>
+    <details class="dorks" id="dorks">
+      <summary>Google'da kendin ara <small id="dcount"></small><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="dbody">
+        <div class="dacts"><button class="btn solid" type="button" id="openAll" title="Tarayıcın açılır pencere izni isteyebilir"><svg><use href="#i-google"/></svg>Hepsini aç</button></div>
+        <div id="groups"></div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -284,7 +324,7 @@ footer p{margin:0;max-width:60ch}
 
 <footer>
   <div class="fi">
-    <p>Sadece Google'ın dizine eklediği herkese açık sayfalar bulunur. Gizli hesaplar ve giriş isteyen içerik çıkmaz. Aracı yasal ve etik amaçlarla kullan; bu sayfa aradığın hiçbir şeyi kaydetmez.</p>
+    <p>Sadece Google'ın dizine eklediği herkese açık sayfalar bulunur. Gizli hesaplar ve giriş isteyen içerik çıkmaz. Aracı yasal ve etik amaçlarla kullan. Yapılan her arama; aranan kullanıcı adı, IP adresin ve IP'den tahmin edilen yaklaşık konumla birlikte 180 gün saklanır.</p>
     <p>Görseller: Michelangelo, <i>Âdem'in Yaratılışı</i>, y. 1512. Otricoli Zeus'u fotoğrafı, Marie-Lan Nguyen. İkisi de kamu malı, Wikimedia Commons.</p>
   </div>
 </footer>
@@ -369,7 +409,7 @@ function hl(q){
 }
 
 let urls=[];
-function renderResults(u){
+function renderDorks(u){
   const g=$("groups"); g.innerHTML=""; urls=[];
   let n=0, delay=0;
   for(const k of ORDER){
@@ -396,15 +436,13 @@ function renderResults(u){
     }
     g.appendChild(box);
   }
-  $("rtitle").innerHTML=`${n} sorgu hazır <span>@${esc(u)}</span>`;
-  $("results").hidden=false;
+  $("dcount").textContent=`${n} sorgu`;
 }
 
 /* ================= thinking (dot matrix) ================= */
 const led=$("led"), lctx=led.getContext("2d");
 const N=7;
 const PATTERNS={
-  ripple:(x,y,t)=>{ const d=Math.hypot(x-3,y-3), r=(t*4.5)%5.2; return Math.max(0,1-Math.abs(d-r)*1.4); },
   orbit:(x,y,t)=>{ // a comet running around the outer ring
     const ring=[]; for(let i=0;i<6;i++)ring.push([i,0]); for(let i=0;i<6;i++)ring.push([6,i]); for(let i=6;i>0;i--)ring.push([i,6]); for(let i=6;i>0;i--)ring.push([0,i]);
     const head=(t*16)%ring.length; let v=0;
@@ -412,55 +450,138 @@ const PATTERNS={
     if(x===3&&y===3) v=Math.max(v,.35+.35*Math.sin(t*6));
     return v;
   },
-  wave:(x,y,t)=>Math.pow(Math.max(0,Math.sin(x*0.85-t*7+y*0.35)),5),
-  rain:(x,y,t)=>{ const ph=[.1,.7,.35,.9,.2,.55,.8][x]; const head=((t*7+ph*9)%10)-1.5; const d=head-y; return d>=0&&d<3?1-d/3:0; },
-  scan:(x,y,t)=>{ const r=(Math.sin(t*4)*.5+.5)*6; return Math.max(0,1-Math.abs(y-r)*1.2)*(.55+.45*((x+y)%2)); }
 };
 let ledAnim=null;
-function runThinking(steps, done){
-  const think=$("think"), stat=$("tstat");
-  think.hidden=false;
-  const per = reduce ? 160 : Math.max(260, Math.min(520, 2600/steps.length));
-  let i=-1, t0=performance.now(), stepStart=t0;
-  const next=()=>{ i++; stepStart=performance.now(); if(i>=steps.length){ cancelAnimationFrame(ledAnim); think.hidden=true; done(); return; }
-    stat.textContent=steps[i].t; setTimeout(next,per); };
+function startThinking(text){
+  const think=$("think"); think.hidden=false; $("tstat").textContent=text;
+  const t0=performance.now(), C="#d39a5c";
   const draw=(now)=>{
-    const s=steps[Math.max(0,Math.min(i,steps.length-1))], t=(now-t0)/1000;
+    const t=reduce?0.4:(now-t0)/1000;
     lctx.clearRect(0,0,80,80);
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-      const v=PATTERNS[s.p](x,y,t), cx=10+x*10, cy=10+y*10;
-      lctx.beginPath(); lctx.arc(cx,cy,3.1,0,Math.PI*2);
-      if(v>0.04){
-        lctx.fillStyle=s.c; lctx.globalAlpha=.25+.75*v; lctx.shadowColor=s.c; lctx.shadowBlur=8*v;
-      } else { lctx.fillStyle="#f4e3c6"; lctx.globalAlpha=.07; lctx.shadowBlur=0; }
+      const v=PATTERNS.orbit(x,y,t);
+      lctx.beginPath(); lctx.arc(10+x*10,10+y*10,3.1,0,Math.PI*2);
+      if(v>0.04){ lctx.fillStyle=C; lctx.globalAlpha=.25+.75*v; lctx.shadowColor=C; lctx.shadowBlur=8*v; }
+      else { lctx.fillStyle="#f4e3c6"; lctx.globalAlpha=.07; lctx.shadowBlur=0; }
       lctx.fill();
     }
     lctx.globalAlpha=1; lctx.shadowBlur=0;
-    ledAnim=requestAnimationFrame(draw);
+    if(!reduce) ledAnim=requestAnimationFrame(draw);
   };
-  ledAnim=requestAnimationFrame(draw); next();
+  ledAnim=requestAnimationFrame(draw);
 }
+function stopThinking(){ cancelAnimationFrame(ledAnim); $("think").hidden=true; }
 
 /* ================= search flow ================= */
-const PAL={instagram:"#d39a5c",x:"#f4e3c6",tiktok:"#a9bcc0",threads:"#d9b48a",facebook:"#a9bcc0",youtube:"#c4593a",reddit:"#d39a5c"};
-let busy=false;
-$("f").addEventListener("submit",e=>{
+let busy=false, posts=[], tab="all";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$("f").addEventListener("submit",async e=>{
   e.preventDefault();
   if(busy) return;
   const u=clean($("u").value);
   if(!u){ $("u").focus(); $("u").placeholder="önce bir kullanıcı adı yaz"; return; }
-  if(!state.sel.size){ $("tstat").textContent=""; tiles.instagram.focus(); return; }
+  if(!/^[A-Za-z0-9._-]{1,40}$/.test(u)){ $("u").focus(); startThinking("geçersiz kullanıcı adı"); setTimeout(stopThinking,1600); return; }
+  if(!state.sel.size){ tiles.instagram.focus(); return; }
   busy=true; $("go").disabled=true; adam && adam.charge(1);
-  const qs=new URLSearchParams({u, p:[...state.sel].join(",")}); history.replaceState(null,"","?"+qs);
-  const steps=[{p:"ripple",c:"#d39a5c",t:`@${u} okunuyor`}];
-  for(const k of ORDER) if(state.sel.has(k)) steps.push({p:"orbit",c:PAL[k],t:`${PLATFORMS[k].name} için sorgular yazılıyor`});
-  steps.push({p:"wave",c:"#a9bcc0",t:"operatörler ekleniyor"});
-  steps.push({p:"rain",c:"#f4e3c6",t:"sonuçlar hazırlanıyor"});
-  runThinking(steps,()=>{
-    renderResults(u); busy=false; $("go").disabled=false;
-    $("results").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
-  });
+  history.replaceState(null,"","?"+new URLSearchParams({u, p:[...state.sel].join(",")}));
+  startThinking(`@${u} için Google taranıyor`);
+  let data=null, err=null;
+  try{
+    const [r]=await Promise.all([
+      fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({u,platforms:[...state.sel],excl:state.excl,intext:state.intext,tbs:state.tbs})}),
+      sleep(reduce?0:900)
+    ]);
+    data=await r.json().catch(()=>({}));
+    if(!r.ok) err=data.error||("http_"+r.status);
+  }catch(x){ err="network"; }
+  stopThinking(); busy=false; $("go").disabled=false;
+  renderDorks(u);
+  showResults(u,data,err);
+  $("results").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 });
+
+const ERR={
+  not_configured:"İçerik çekme henüz açılmadı: sunucuda arama API anahtarı tanımlı değil. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
+  bad_key:"Arama API anahtarı geçersiz ya da kredisi bitmiş. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
+  rate_limited:"Çok hızlı arama yapıldı. Bir dakika sonra tekrar dene.",
+  upstream:"Arama servisine şu an ulaşılamıyor. Aşağıdaki sorgularla Google'da kendin arayabilirsin.",
+  network:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene."
+};
+function showResults(u,data,err){
+  const note=$("rnote");
+  $("results").hidden=false;
+  if(err){
+    posts=[]; $("rtitle").innerHTML=`Sonuç alınamadı <span>@${esc(u)}</span>`;
+    note.className="rnote warn"; note.textContent=ERR[err]||ERR.upstream;
+    $("tabs").innerHTML=""; $("posts").hidden=true; $("dorks").open=true; return;
+  }
+  posts=(data.results||[]).map(r=>enrich(r,u));
+  $("posts").hidden=false; $("dorks").open=false;
+  $("rtitle").innerHTML=`${posts.length} sonuç <span>@${esc(u)}</span>`;
+  note.className="rnote";
+  note.textContent=posts.length
+    ? "Metinler Google'ın sayfa önizlemelerinden geliyor; uzun yorumlar kısaltılmış olabilir. Bir sonuca tıklayınca gönderi açılır."
+    : "Google bu kullanıcı adı için seçili platformlarda dizine eklenmiş bir sayfa bulamadı. Zaman filtresini genişletmeyi ya da başka platform eklemeyi dene.";
+  if(data.errors && data.errors.length) note.textContent+=" Bazı platformlar şu an yanıt vermedi.";
+  tab="all"; renderTabs(); renderPosts(u);
+}
+function renderTabs(){
+  const counts={}; posts.forEach(p=>counts[p.platform]=(counts[p.platform]||0)+1);
+  const keys=ORDER.filter(k=>counts[k]);
+  const T=$("tabs"); T.innerHTML="";
+  if(keys.length<2) return;
+  const mk=(k,label,icon,n)=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",tab===k); b.innerHTML=(icon?`<svg aria-hidden="true"><use href="#${icon}"/></svg>`:"")+`${label}<small>${n}</small>`;
+    b.onclick=()=>{ tab=k; renderTabs(); renderPosts(); }; T.appendChild(b); };
+  mk("all","Tümü","",posts.length);
+  keys.forEach(k=>mk(k,PLATFORMS[k].name,PLATFORMS[k].icon,counts[k]));
+}
+let lastU="";
+function renderPosts(u){
+  if(u) lastU=u; u=lastU;
+  const box=$("posts"); box.innerHTML="";
+  const list=posts.filter(p=>tab==="all"||p.platform===tab);
+  if(!list.length){ box.innerHTML=`<div class="empty">Bu aramada gösterilecek gönderi yok.</div>`; return; }
+  const re=new RegExp("("+u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");
+  const mark=t=>esc(t).replace(re,"<mark>$1</mark>");
+  list.forEach((p,i)=>{
+    const a=document.createElement("a"); a.className="post reveal"; a.style.animationDelay=Math.min(i,12)*35+"ms";
+    a.href=p.link; a.target="_blank"; a.rel="noopener noreferrer";
+    const P=PLATFORMS[p.platform];
+    a.innerHTML=`<span class="pi"><svg aria-hidden="true"><use href="#${P.icon}"/></svg></span>
+      <span class="body">
+        <span class="meta"><b>${esc(p.owner||P.name)}</b><span>${esc(P.name)} ${esc(p.kind)}</span>${p.date?`<span>${esc(p.date)}</span>`:""}</span>
+        ${p.said?`<p class="said">${mark(p.said)}</p>`:""}
+        <p class="ctx">${mark(p.said?p.title:(p.snippet||p.title))}</p>
+        <span class="go-post" style="display:block">${esc(p.link.replace(/^https?:\/\/(www\.)?/,"").slice(0,90))}</span>
+      </span>`;
+    a.setAttribute("aria-label",`${P.name} ${p.kind}, ${p.owner||""}: ${p.said||p.snippet||p.title}`);
+    box.appendChild(a);
+  });
+}
+function enrich(r,u){
+  const L=r.link, T=r.title||"", S=r.snippet||"";
+  let m, owner=null;
+  if((m=L.match(/(?:x|twitter)\.com\/([^/?#]+)\/status/i))) owner="@"+m[1];
+  else if((m=L.match(/tiktok\.com\/@([^/?#]+)/i))) owner="@"+m[1];
+  else if((m=L.match(/threads\.(?:net|com)\/@([^/?#]+)/i))) owner="@"+m[1];
+  else if((m=L.match(/instagram\.com\/(?!p\/|reel\/|reels\/|explore\/|stories\/)([^/?#]+)\/(?:p|reel)\//i))) owner="@"+m[1];
+  else if((m=L.match(/reddit\.com\/(r\/[^/?#]+)/i))) owner=m[1];
+  if(!owner && (m=T.match(/\(@([\w.]+)\)/))) owner="@"+m[1];
+  if(!owner && (m=T.match(/^(.{2,60}?)\s+(?:on|-|\|)\s+(?:Instagram|X|TikTok|Threads|Facebook|YouTube)/i))) owner=m[1];
+  const kind=/\/reels?\//.test(L)?"reels":/\/p\//.test(L)?"gönderisi":/\/status\//.test(L)?"gönderisi":/\/video\//.test(L)||/watch\?v=|\/shorts\//.test(L)?"videosu":/\/comments\//.test(L)?"konusu":/\/post\//.test(L)?"gönderisi":"sayfası";
+  // what the user wrote: text right after their username in Google's preview
+  let said=null;
+  const i=S.toLowerCase().indexOf(u.toLowerCase());
+  if(i>=0){
+    let after=S.slice(i+u.length).replace(/^[\s"'“”:,.\-–—@]+/,"");
+    after=after.split(/\s(?:\.\.\.|…)\s?|…$/)[0].trim()
+      .replace(/^(?:Replying to\s+(?:@\S+\s*)+)/i,"").replace(/^(?:yorumu|yorum|comment(?:ed)?|wrote|yazdı)\s*:?\s*/i,"").trim();
+    if(after.length>=6 && !/^(on|•|·|\|)\s/i.test(after)) said=after.slice(0,260);
+  }
+  return {...r, owner, kind, said};
+}
 $("openAll").onclick=()=>urls.forEach(x=>window.open(x,"_blank","noopener"));
 $("again").onclick=()=>{ $("top").scrollIntoView({behavior:reduce?"auto":"smooth"}); setTimeout(()=>{ $("u").select(); },reduce?0:500); };
 

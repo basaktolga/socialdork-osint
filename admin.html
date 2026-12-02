@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>socialdork — yönetim</title>
+<meta name="theme-color" content="#1a0c07">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a0c07; --cream:#f4e3c6; --sand:#d9b48a; --ochre:#d39a5c; --sky:#a9bcc0; --muted:#a58a72;
+  --line:rgba(244,227,198,.12);
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--cream);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(90% 60% at 50% 0%,#2a140c,var(--bg) 70%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:1.5px solid var(--sky);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.mark{font:500 15px var(--mono);text-decoration:none}
+.mark b{color:var(--ochre);font-weight:500}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:min(380px,100%);padding:28px;border-radius:24px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(244,227,198,.06),rgba(244,227,198,.01) 40%),rgba(40,19,11,.5);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,240,215,.08),0 30px 60px -30px rgba(0,0,0,.7)}
+.card h1{margin:18px 0 4px;font-weight:500;font-size:22px;letter-spacing:-.02em}
+.card p{margin:0 0 20px;color:var(--muted)}
+.field{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(22,10,6,.72);border:1px solid rgba(244,227,198,.16)}
+.field:focus-within{border-color:rgba(169,188,192,.55)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:none;padding:9px 0;font:15px var(--mono)}
+.primary{border-radius:999px;padding:10px 18px;font-weight:500;background:var(--cream);color:#2a140c}
+.primary:disabled{opacity:.5}
+.err{min-height:20px;margin-top:12px;color:#e8956f;font-size:13px}
+
+/* dashboard */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
+.top .r{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:13px;border:1px solid rgba(244,227,198,.14);background:rgba(244,227,198,.05)}
+.btn:hover{background:rgba(244,227,198,.10)}
+main{padding:24px clamp(16px,4vw,40px) 60px;max-width:1280px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.head h1{margin:0;font-weight:500;font-size:26px;letter-spacing:-.02em}
+.head h1 small{color:var(--muted);font:13px var(--mono);margin-left:8px}
+.filter{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(22,10,6,.6);border:1px solid var(--line);min-width:260px}
+.filter input{flex:1;background:none;border:0;outline:none;padding:7px 0;font:13px var(--mono)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px;color:var(--muted);font-size:13px}
+.stats b{color:var(--cream);font-weight:500}
+.tablewrap{border-radius:18px;border:1px solid var(--line);overflow:auto;background:rgba(36,17,10,.55)}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid rgba(244,227,198,.06);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:12px;position:sticky;top:0;background:#24110a}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(244,227,198,.035)}
+td.mono,td .mono{font-family:var(--mono);font-size:12.5px}
+td .u{color:var(--ochre);font-family:var(--mono)}
+td .sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+td a{color:var(--sky);text-decoration:none}
+td a:hover{text-decoration:underline}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid rgba(244,227,198,.12);color:var(--sand);margin:0 4px 4px 0}
+.note{color:var(--muted);padding:30px;text-align:center}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+  <form class="card" id="lf">
+    <a class="mark" href="/">social<b>dork</b></a>
+    <h1>Yönetim</h1>
+    <p>Devam etmek için şifreyi gir.</p>
+    <div class="field">
+      <input type="password" id="pw" autocomplete="current-password" aria-label="Şifre" placeholder="şifre" required>
+      <button class="primary" id="lb" type="submit">Giriş</button>
+    </div>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+</section>
+
+<section id="dash" hidden>
+  <header class="top">
+    <a class="mark" href="/">social<b>dork</b> <span style="color:var(--muted)">/ yönetim</span></a>
+    <div class="r">
+      <button class="btn" id="refresh" type="button">Yenile</button>
+      <button class="btn" id="out" type="button">Çıkış</button>
+    </div>
+  </header>
+  <main>
+    <div class="head">
+      <h1>Aramalar <small id="total"></small></h1>
+      <label class="filter"><input id="q" placeholder="kullanıcı adı, IP ya da şehir ara" aria-label="Kayıtlarda ara"></label>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Zaman</th><th>Aranan</th><th>Platformlar</th><th>IP</th><th>Konum</th><th>Cihaz</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="note">Yükleniyor</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const NAMES={instagram:"Instagram",x:"X",tiktok:"TikTok",threads:"Threads",facebook:"Facebook",youtube:"YouTube",reddit:"Reddit"};
+let rows=[], total=0;
+
+function regionName(code){ try{ return new Intl.DisplayNames(["tr"],{type:"region"}).of(code); }catch{ return code; } }
+function device(ua){
+  if(!ua) return "";
+  const os=/iPhone|iPad/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS X/.test(ua)?"macOS":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"";
+  const br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"";
+  return [br,os].filter(Boolean).join(", ");
+}
+function fmt(ts){ const d=new Date(ts); return d.toLocaleString("tr-TR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const list=q?rows.filter(r=>[r.u,r.ip,r.city,r.region,r.country,regionName(r.country||"")].join(" ").toLowerCase().includes(q)):rows;
+  $("total").textContent=`${total} kayıt${rows.length<total?`, son ${rows.length} gösteriliyor`:""}`;
+  const uniqIp=new Set(rows.map(r=>r.ip)).size, uniqU=new Set(rows.map(r=>(r.u||"").toLowerCase())).size;
+  const top={}; rows.forEach(r=>{ const k=(r.u||"").toLowerCase(); top[k]=(top[k]||0)+1; });
+  const best=Object.entries(top).sort((a,b)=>b[1]-a[1])[0];
+  $("stats").innerHTML=rows.length?`<span><b>${uniqU}</b> farklı kullanıcı adı</span><span><b>${uniqIp}</b> farklı IP</span>${best?`<span>En çok aranan <b>@${esc(best[0])}</b> (${best[1]})</span>`:""}`:"";
+  const tb=$("rows");
+  if(!list.length){ tb.innerHTML=`<tr><td colspan="6" class="note">${rows.length?"Eşleşen kayıt yok.":"Henüz kayıtlı arama yok."}</td></tr>`; return; }
+  tb.innerHTML=list.map(r=>{
+    const place=[r.city,r.region&&r.region!==r.city?r.region:null].filter(Boolean).join(", ");
+    const country=r.country?regionName(r.country):"";
+    const map=(r.lat!=null&&r.lon!=null)?`<a href="https://www.google.com/maps?q=${r.lat},${r.lon}" target="_blank" rel="noopener noreferrer">haritada aç</a>`:"";
+    const res=r.results==null?"içerik çekilmedi":`${r.results} sonuç`;
+    return `<tr>
+      <td class="mono">${esc(fmt(r.ts))}</td>
+      <td><span class="u">@${esc(r.u)}</span><span class="sub">${esc(res)}${r.tbs?`, ${esc(r.tbs)}`:""}</span></td>
+      <td>${(r.platforms||[]).map(p=>`<span class="pill">${esc(NAMES[p]||p)}</span>`).join("")}</td>
+      <td class="mono">${esc(r.ip||"bilinmiyor")}</td>
+      <td>${esc(place||"bilinmiyor")}<span class="sub">${esc(country)}${map?` &nbsp;${map}`:""}</span></td>
+      <td><span class="sub" style="margin:0">${esc(device(r.ua))}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+async function load(){
+  $("rows").innerHTML=`<tr><td colspan="6" class="note">Yükleniyor</td></tr>`;
+  const r=await fetch("/api/admin/logs",{cache:"no-store"});
+  if(r.status===401){ showLogin(); return; }
+  const d=await r.json().catch(()=>({}));
+  $("login").hidden=true; $("dash").hidden=false;
+  if(!r.ok){ rows=[]; total=0; render();
+    $("rows").innerHTML=`<tr><td colspan="6" class="note">${d.error==="no_storage"?"Kayıt deposu bağlı değil.":"Kayıtlar okunamadı."}</td></tr>`; return; }
+  rows=d.rows||[]; total=d.total||rows.length; render();
+}
+function showLogin(){ $("dash").hidden=true; $("login").hidden=false; setTimeout(()=>$("pw").focus(),50); }
+
+$("lf").addEventListener("submit",async e=>{
+  e.preventDefault(); $("lerr").textContent=""; $("lb").disabled=true;
+  const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("pw").value})});
+  $("lb").disabled=false; $("pw").value="";
+  if(r.ok){ load(); return; }
+  const d=await r.json().catch(()=>({}));
+  $("lerr").textContent=d.error==="too_many_attempts"?"Çok fazla deneme. 15 dakika sonra tekrar dene.":d.error==="not_configured"?"Yönetim şifresi sunucuda tanımlı değil.":"Şifre yanlış.";
+});
+$("refresh").onclick=load;
+$("out").onclick=async()=>{ await fetch("/api/admin/login",{method:"DELETE"}); rows=[]; showLogin(); };
+$("q").addEventListener("input",render);
+load();
+</script>
+</body>
+</html>
