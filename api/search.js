@@ -45,6 +45,8 @@ async function serper(q, tbs, key) {
     body: JSON.stringify(body),
   });
   if (!r.ok) {
+    const text = await r.text().catch(() => "");
+    console.error("serper error", r.status, text.slice(0, 300));
     const err = new Error("upstream " + r.status);
     err.status = r.status;
     throw err;
@@ -69,7 +71,7 @@ export default async function handler(req, res) {
   const excl = b.excl !== false, intext = b.intext === true;
   const who = clientInfo(req);
 
-  const key = process.env.SERPER_API_KEY;
+  const key = (process.env.SERPER_API_KEY || "").trim();
   if (!key) {
     await logSearch({ u, platforms, tbs, excl, intext, ...who, results: null, note: "api_key_missing" });
     return res.status(503).json({ error: "not_configured" });
@@ -85,7 +87,7 @@ export default async function handler(req, res) {
 
   const seen = new Set(), results = [], errors = [];
   settled.forEach((s, i) => {
-    if (s.status !== "fulfilled") { errors.push({ platform: platforms[i], status: s.reason?.status || 500 }); return; }
+    if (s.status !== "fulfilled") { if (!s.reason?.status) console.error("serper fetch failed", s.reason?.message); errors.push({ platform: platforms[i], status: s.reason?.status || 500 }); return; }
     for (const it of s.value.items) {
       if (!it || !it.link || seen.has(it.link)) continue;
       seen.add(it.link);
