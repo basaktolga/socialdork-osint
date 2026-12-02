@@ -516,7 +516,8 @@ function showResults(u,data,err){
     note.className="rnote warn"; note.textContent=ERR[err]||ERR.upstream;
     $("tabs").innerHTML=""; $("posts").hidden=true; $("dorks").open=true; return;
   }
-  posts=(data.results||[]).map(r=>enrich(r,u));
+  const isPost=p=>/\/(p|reels?|status|video|comments|post|shorts)\/|watch\?v=/.test(p.link)?1:0;
+  posts=(data.results||[]).map(r=>enrich(r,u)).map((p,i)=>({...p,_i:i})).sort((a,b)=>(isPost(b)-isPost(a))||(a._i-b._i));
   $("posts").hidden=false; $("dorks").open=false;
   $("rtitle").innerHTML=`${posts.length} sonuç <span>@${esc(u)}</span>`;
   note.className="rnote";
